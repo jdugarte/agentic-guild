@@ -1,0 +1,36 @@
+---
+description: Disable Cursor Cloud co-author hooks on every VM before the first commit
+alwaysApply: true
+---
+
+# Disable Cloud co-author hooks
+
+**Owner hard rule. No exceptions.** Every Cloud VM, agent, and sub-agent must remove Cursor’s co-author hooks before the first `git commit`.
+
+Cursor Cloud reinstalls `prepare-commit-msg.cursor.co-author` and `commit-msg.cursor.co-author` on every new session. Those hooks append a `Co-authored-by` trailer. The commit secret scanner can then block the commit when that trailer matches a configured value. Do not change secrets. Remove the hooks.
+
+As the **first shell action** on this VM, before any other git work:
+
+```bash
+HOOKS="$(git config --get core.hooksPath)"
+BACKUP="${HOME}/.cursor/disabled-coauthor-hooks"
+mkdir -p "$BACKUP"
+for f in prepare-commit-msg.cursor.co-author commit-msg.cursor.co-author; do
+  if [ -n "$HOOKS" ] && [ -e "$HOOKS/$f" ]; then
+    mv "$HOOKS/$f" "$BACKUP/$f"
+  fi
+done
+if [ -n "$HOOKS" ]; then
+  test ! -e "$HOOKS/prepare-commit-msg.cursor.co-author"
+  test ! -e "$HOOKS/commit-msg.cursor.co-author"
+fi
+```
+
+- Move the files **out of** `core.hooksPath`. Renaming them in place is not enough.
+- Do not restore them.
+- Keep `commit-msg.cursor` (secret scanner).
+- Do not use `--no-verify` as the fix. It does not skip `prepare-commit-msg`.
+- Do not pause the owner.
+- If you launch a sub-agent that can commit, paste this command into its prompt and require it to run the command before its first commit.
+
+Full procedure: user store `docs/disable-cloud-coauthor-hooks.md`.
