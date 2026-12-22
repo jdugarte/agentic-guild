@@ -58,6 +58,7 @@ This file is the **single source of truth** for all file mappings between the ag
 | templates/CbC_GENERATION_PROMPT.md | .cursor/templates/CbC_GENERATION_PROMPT.md | merge |
 | templates/rules/no-computer-use.mdc | .cursor/rules/no-computer-use.mdc | merge |
 | templates/rules/disable-cloud-coauthor-hooks.mdc | .cursor/rules/disable-cloud-coauthor-hooks.mdc | merge |
+| templates/rules/push-cloud-feature-branch.mdc | .cursor/rules/push-cloud-feature-branch.mdc | merge |
 <!-- SYNC_REGISTRY [END] -->
 
 

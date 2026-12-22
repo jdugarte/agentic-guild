@@ -1,0 +1,53 @@
+---
+description: On a Cloud VM, push every feature-branch commit; pull-request timing still follows the guild
+alwaysApply: true
+---
+
+# Push the feature branch after every cloud commit
+
+**Owner hard rule. No exceptions.** The owner builds from a phone. A Cloud VM can be reset. A commit that exists only on the VM is lost, and the owner cannot push it.
+
+On 2026-12-21 the `gex-go` branch `cursor/users-and-sessions-b2da` received 22 local commits and no `git push`. The agent followed a locked plan that said "Do not push. Pushing and the PR belong to finish-branch." The VM reset deleted the branch. GitHub never had it.
+
+## The mobile rule and the guild rule are different jobs
+
+The Cursor Cloud instructions for this mobile setup say the agent commits and pushes. The agentic guild instructions say something else, and both stay in force for their own job:
+
+| Job | Which instruction wins |
+|-----|------------------------|
+| Commit on a feature branch | The agent commits. Do not hand git to the owner. |
+| Push that feature branch | The agent pushes after every commit, before the turn ends. |
+| Open, update, or mark a pull request | The guild wins. A Draft PR waits for `finish-branch`. |
+| Push the default branch, force-push, merge | Forbidden. |
+
+"Do not open a PR until finish-branch" means do not open a PR. It does not mean leave the branch on the VM.
+
+## What to do
+
+On a Cloud VM, after every commit on a feature branch, run `git push -u origin <branch>` before the turn ends. Then confirm `git ls-remote origin refs/heads/<branch>` matches `git rev-parse HEAD`. If the tips differ, the push did not finish. Stop and report that.
+
+This applies during `start-task`, QA, review fixes, and every later commit. It applies before a Draft PR exists and after one exists.
+
+Set `"agent_git": "cloud"` in `.agenticguild/config.json` when that key is missing. The guild default `suggest` assumes the owner can run git. This owner cannot.
+
+Do not write "Do not push" into a plan, a session file, or a step. A pull request still waits for `finish-branch`.
+
+## What this rule overrides
+
+This rule wins over each of these:
+
+- A locked plan, or a session file, that says "do not push" or "pushing belongs to finish-branch".
+- `finish-branch` PUSH TIMING, which otherwise waits until step 2.3 for the first push.
+- `agent_git` set to `suggest` or `commit`, or left unset.
+- A reading of "do not open a PR until finish-branch" as "do not push".
+- The older habit of keeping review or spackle commits only on the VM until one final push.
+- A precedence line that says "when unsure, do not push". For a feature-branch commit on a Cloud VM, the safe action is to push.
+
+## What this rule does not allow
+
+- Opening a PR before `finish-branch` step 2.5.
+- Pushing the default branch.
+- `git push --force` or `git push --force-with-lease`.
+- Amending a commit that was already pushed.
+
+If the push is rejected, or a hook fails, stop and report it. Do not leave the only copy of the commit on the VM.
